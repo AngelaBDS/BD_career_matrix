@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BD 職涯發展三階段矩陣 | BD Career Development Matrix</title>
+  <meta name="description" content="互動式 BD 職涯發展三階段矩陣：探索初階、中階、高階 BD 的工作範疇、必備技能、晉升挑戰與未來前景，並提供職涯階段自評小工具。">
+  <script>
+    if (window.innerWidth <= 768) {
+      window.location.href = "index.html";
+    }
+  </script>
+  
+  <!-- Google Fonts: Outfit (標題與數字) and Inter (內文) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================
+       1. 全域變數與主題設計
+       ========================================== */
+    :root {
+      /* 深色模式預設變數 */
+      --bg-gradient: radial-gradient(circle at 50% 0%, #0f172a 0%, #090d16 100%);
+      --bg-color: #090d16;
+      --card-bg: rgba(15, 23, 42, 0.6);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --card-hover-border: rgba(255, 255, 255, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --color-border: rgba(255, 255, 255, 0.08);
+      --glow-opacity: 0.15;
+      
+      /* 字型定義 */
+      --font-display: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      
+      /* 圓角與陰影 */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 16px -6px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      
+      /* 動態注入的階段主題色（預設為初階綠色） */
+      --primary-color: #10b981;
+      --primary-rgb: 16, 185, 129;
+      --transition-speed: 0.35s;
+    }
+
+    /* 淺色模式變數 */
+    [data-theme="light"] {
+      --bg-gradient: radial-gradient(circle at 50% 0%, #f8fafc 0%, #f1f5f9 100%);
+      --bg-color: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --card-border: rgba(15, 23, 42, 0.06);
+      --card-hover-border: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --color-border: rgba(15, 23, 42, 0.08);
+      --glow-opacity: 0.08;
+      --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 16px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.1);
+    }
+
+    /* ==========================================
+       2. 基本 Reset 與排版
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-color);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem 1rem;
+      overflow-x: hidden;
+      line-height: 1.6;
+      transition: background var(--transition-speed), color var(--transition-speed);
+    }
+
+    /* 炫麗的背景動態發光球 */
+    .glow-blur {
+      position: absolute;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(var(--primary-rgb), var(--glow-opacity)) 0%, rgba(var(--primary-rgb), 0) 70%);
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background var(--transition-speed);
+      filter: blur(40px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================
+       3. Header 區域 (標頭與控制按鈕)
+       ========================================== */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-gradient {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.2) 0%, rgba(var(--primary-rgb), 0.05) 100%);
+      border: 1px solid rgba(var(--primary-rgb), 0.3);
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.1);
+      transition: all var(--transition-speed);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--text-primary) 30%, rgba(var(--primary-rgb), 0.7) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* 控制控制台列 (切換視角與深淺色) */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 100px;
+      padding: 4px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .control-btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .control-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .control-btn.active {
+      background: var(--primary-color);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(var(--primary-rgb), 0.3);
+    }
+
+    .control-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(var(--primary-rgb), 0.1);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      color: var(--text-primary);
+      border-color: var(--card-hover-border);
+      transform: scale(1.05);
+    }
+
+    /* ==========================================
+       4. 時間軸階段導航器 (Stepper Timeline)
+       ========================================== */
+    .timeline-nav {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      padding: 0 2rem;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 4rem;
+      right: 4rem;
+      height: 2px;
+      background: var(--color-border);
+      z-index: 1;
+    }
+
+    .timeline-progress {
+      position: absolute;
+      left: 4rem;
+      height: 2px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #6366f1 100%);
+      z-index: 2;
+      width: 0%; /* JS 控制 */
+      transition: width 0.5s ease;
+    }
+
+    .timeline-step {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .timeline-step:hover {
+      transform: translateY(-2px);
+    }
+
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-color);
+      border: 3px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+    }
+
+    .timeline-step.active .step-circle {
+      border-color: var(--step-color);
+      background: var(--step-color);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(var(--step-rgb), 0.5);
+    }
+
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+      transition: color 0.3s;
+    }
+
+    .timeline-step.active .step-title {
+      color: var(--text-primary);
+    }
+
+    .step-info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================
+       5. 深度探索視角 (Deep View Dashboard)
+       ========================================== */
+    .dashboard-view {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    @media (min-width: 992px) {
+      .dashboard-view {
+        grid-template-columns: 350px 1fr;
+        align-items: start;
+      }
+    }
+
+    /* 卡片基本結構 (Glassmorphism) */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      transition: border-color var(--transition-speed), transform 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(var(--primary-rgb), 0) 0%, rgba(var(--primary-rgb), 0.7) 50%, rgba(var(--primary-rgb), 0) 100%);
+      opacity: 0;
+      transition: opacity var(--transition-speed);
+    }
+
+    .glass-card:hover {
+      border-color: var(--card-hover-border);
+      box-shadow: var(--shadow-lg), 0 0 20px rgba(var(--primary-rgb), 0.05);
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 左欄：角色卡 */
+    .role-summary-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .role-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.2) 0%, rgba(var(--primary-rgb), 0.05) 100%);
+      border: 2px solid rgba(var(--primary-rgb), 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      margin-bottom: 1.25rem;
+      box-shadow: 0 8px 16px rgba(var(--primary-rgb), 0.1);
+      transition: all var(--transition-speed);
+    }
+
+    .role-avatar svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .role-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .role-sub {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--primary-color);
+      padding: 4px 12px;
+      border-radius: 100px;
+      box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.2);
+      transition: background var(--transition-speed), box-shadow var(--transition-speed);
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--color-border);
+      margin: 1.5rem 0;
+    }
+
+    .kpi-section {
+      width: 100%;
+      text-align: left;
+    }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary-color);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color var(--transition-speed);
+    }
+
+    .section-label svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .kpi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .kpi-item {
+      background: rgba(var(--primary-rgb), 0.05);
+      border-left: 3px solid var(--primary-color);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--transition-speed);
+    }
+
+    /* 右欄：詳細卡 */
+    .detail-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .grid-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-title svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--primary-color);
+      stroke-width: 2;
+      transition: stroke var(--transition-speed);
+    }
+
+    /* 2.1 工作範疇卡 (Scope of Work Grid) */
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .scope-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .scope-item-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: all 0.25s;
+    }
+
+    .scope-item-card:hover {
+      background: rgba(var(--primary-rgb), 0.03);
+      border-color: rgba(var(--primary-rgb), 0.2);
+      transform: translateY(-2px);
+    }
+
+    .scope-icon-container {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: rgba(var(--primary-rgb), 0.1);
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition-speed);
+    }
+
+    .scope-icon-container svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .scope-info h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .scope-info p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* 2.2 技能庫卡 (Skills Tag Cloud) */
+    .skills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .skill-pill {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--color-border);
+      padding: 8px 16px;
+      border-radius: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .skill-pill:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      background: rgba(var(--primary-rgb), 0.04);
+      transform: translateY(-1px);
+    }
+
+    .skill-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      transition: background var(--transition-speed);
+    }
+
+    /* 2.3 晉升挑戰與發展路徑 (Challenges & Roadmap) */
+    .roadmap-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .roadmap-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .challenge-panel {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .challenge-text {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    .next-step-panel {
+      background: rgba(var(--primary-rgb), 0.02);
+      border: 1px dashed rgba(var(--primary-rgb), 0.3);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .next-step-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .next-step-title svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    .next-step-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .roadmap-progress {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    .roadmap-progress-bar {
+      height: 100%;
+      background: var(--primary-color);
+      width: 75%; /* JS control */
+      border-radius: 100px;
+      transition: width 0.5s ease;
+    }
+
+    /* 2.4 未來遠景網格卡 (Future Career Path for Seniors) */
+    .paths-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 576px) {
+      .paths-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .path-card {
+      background: rgba(var(--primary-rgb), 0.03);
+      border-left: 3px solid var(--primary-color);
+      border-top: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+      border-right: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .path-card:hover {
+      background: rgba(var(--primary-rgb), 0.07);
+      transform: translateX(4px);
+    }
+
+    .path-card svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--primary-color);
+      stroke-width: 2.5;
+    }
+
+    /* ==========================================
+       6. 全景對照矩陣視角 (Comparison Grid)
+       ========================================== */
+    .matrix-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .matrix-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-md);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+      min-width: 800px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+
+    .matrix-table th {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.15);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .matrix-col-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .matrix-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .matrix-row-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.01);
+      width: 180px;
+    }
+
+    .matrix-table td ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    .matrix-table td ul li {
+      margin-bottom: 0.5rem;
+      position: relative;
+      padding-left: 14px;
+      font-size: 0.85rem;
+    }
+
+    .matrix-table td ul li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--row-bullet-color, var(--primary-color));
+      font-weight: bold;
+    }
+
+    .matrix-table .matrix-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ==========================================
+       7. 職涯自評器分頁 (Career Simulator)
+       ========================================== */
+    .simulator-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 992px) {
+      .simulator-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .skills-checklist-card {
+      padding: 2rem;
+    }
+
+    .checklist-instructions {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      border-left: 2px solid var(--primary-color);
+      padding-left: 12px;
+    }
+
+    .skills-category-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .category-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .category-count {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .checklist-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--color-border);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checklist-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--card-hover-border);
+    }
+
+    .checklist-item.checked {
+      background: rgba(var(--primary-rgb), 0.03);
+      border-color: rgba(var(--primary-rgb), 0.3);
+    }
+
+    .checklist-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s;
+    }
+
+    .checklist-item.checked .checklist-checkbox {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .checklist-checkbox svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 3;
+      display: none;
+    }
+
+    .checklist-item.checked .checklist-checkbox svg {
+      display: block;
+    }
+
+    .checklist-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .checklist-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .checklist-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* 右欄：評估結果卡 */
+    .results-card {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .chart-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .level-result {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .level-result-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-result-badge {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .level-percentage {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .result-bar-outer {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .result-bar-inner {
+      height: 100%;
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .result-advice-box {
+      background: rgba(var(--primary-rgb), 0.03);
+      border-left: 4px solid var(--primary-color);
+      padding: 1.25rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    .advice-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .advice-title svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--primary-color);
+      stroke-width: 2.5;
+    }
+
+    .advice-text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ==========================================
+       8. Footer & Utility
+       ========================================== */
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      width: 100%;
+      border-top: 1px solid var(--color-border);
+      max-width: 1200px;
+    }
+
+    /* 頁面切換時的過場淡入動畫 */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-active {
+      display: grid !important;
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fade-in-active-flex {
+      display: flex !important;
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fade-in-active-block {
+      display: block !important;
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 響應式優化 */
+    @media (max-width: 576px) {
+      h1 {
+        font-size: 1.75rem;
+      }
+      .timeline-nav {
+        padding: 0;
+      }
+      .step-circle {
+        width: 24px;
+        height: 24px;
+        font-size: 0.7rem;
+      }
+      .step-title {
+        font-size: 0.8rem;
+      }
+      .step-info {
+        font-size: 0.65rem;
+      }
+      .timeline-line, .timeline-progress {
+        left: 2rem;
+        right: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 炫麗的背景光暈 -->
+  <div class="glow-blur" id="bgGlow"></div>
+
+  <div class="container">
+    
+    <!-- Header 區域 -->
+    <header>
+      <div class="badge-gradient" id="topBadge">BD CAREER MATRIX</div>
+      <h1 id="mainTitle">BD 職涯發展三階段矩陣</h1>
+      <p class="subtitle">全面解析初階、中階、高階 BD 的工作範疇、核心 KPI 與升級路徑，助您錨定職涯盲點，實現飛躍式成長。</p>
+      
+      <!-- 控制列 -->
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <div class="controls-bar">
+          <button class="control-btn active" id="btnDashboard" onclick="switchView('dashboard')">
+            <svg viewBox="0 0 24 24"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zM14 4v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"/></svg>
+            階段深度探索
+          </button>
+          <button class="control-btn" id="btnMatrix" onclick="switchView('matrix')">
+            <svg viewBox="0 0 24 24"><path d="M4 15h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1zm1-10h14v8H5V5zm-1 16h16c.55 0 1-.45 1-1v-2c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1z"/></svg>
+            全景對照矩陣
+          </button>
+          <button class="control-btn" id="btnSimulator" onclick="switchView('simulator')">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0 4H7v-2h10v2zm0-8H7V7h10v2z"/></svg>
+            職涯階段自評
+          </button>
+        </div>
+        
+        <!-- 深淺色切換 -->
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換深淺色模式">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 預設顯示太陽（切換到淺色） -->
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 時間軸導航器 (僅在「深度探索」模式下顯示) -->
+    <div class="timeline-nav" id="timelineNav">
+      <div class="timeline-line"></div>
+      <div class="timeline-progress" id="timelineProgress"></div>
+      
+      <!-- 步驟 1 -->
+      <div class="timeline-step active" onclick="goToStage(0)" style="--step-color: #10b981; --step-rgb: 16, 185, 129;">
+        <div class="step-circle">1</div>
+        <div class="step-title">初階 BD</div>
+        <div class="step-info">0–3 年 / 獵人期</div>
+      </div>
+      <!-- 步驟 2 -->
+      <div class="timeline-step" onclick="goToStage(1)" style="--step-color: #f59e0b; --step-rgb: 245, 158, 11;">
+        <div class="step-circle">2</div>
+        <div class="step-title">中階 BD</div>
+        <div class="step-info">3–7 年 / 建構期</div>
+      </div>
+      <!-- 步驟 3 -->
+      <div class="timeline-step" onclick="goToStage(2)" style="--step-color: #6366f1; --step-rgb: 99, 102, 241;">
+        <div class="step-circle">3</div>
+        <div class="step-title">高階 BD</div>
+        <div class="step-info">7 年以上 / 架構期</div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       檢視 A: 深度探索 Dashboard (預設)
+       ========================================== -->
+    <div class="dashboard-view fade-in-active" id="dashboardView">
+      
+      <!-- 左欄：角色彙總卡 -->
+      <aside class="glass-card role-summary-card">
+        <div class="role-avatar" id="stageAvatar">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 10v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <h2 class="role-title" id="stageTitle">初階 BD</h2>
+        <div class="role-sub">
+          <span id="stageSub">獵人期</span>
+          <span>•</span>
+          <span id="stageYr">0-3 年</span>
+        </div>
+        <span class="role-badge" id="stageRole">Executor</span>
+        
+        <div class="divider"></div>
+        
+        <div class="kpi-section">
+          <div class="section-label">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            核心 KPI 指標
+          </div>
+          <div class="kpi-list" id="stageKPI">
+            <!-- 動態填充 -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右欄：詳細範疇與技能 -->
+      <main class="detail-grid">
+        <!-- 工作範疇卡 -->
+        <section class="glass-card">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            工作範疇 (Scope of Work)
+          </h3>
+          <div class="scope-grid" id="stageScope">
+            <!-- 動態填充 -->
+          </div>
+        </section>
+
+        <!-- 必備技能卡 -->
+        <section class="glass-card">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            必備實戰技能 (Skills Inventory)
+          </h3>
+          <div class="skills-container" id="stageSkills">
+            <!-- 動態填充 -->
+          </div>
+        </section>
+
+        <!-- 升級挑戰與下一步 -->
+        <section class="glass-card">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 8v4l3 3"></path></svg>
+            面臨挑戰與晉升路徑
+          </h3>
+          <div class="roadmap-container">
+            <div class="challenge-panel">
+              <div class="section-label">目前階段瓶頸</div>
+              <div class="challenge-text" id="stageChallenge">
+                <!-- 動態填充 -->
+              </div>
+            </div>
+            
+            <div class="next-step-panel">
+              <div>
+                <div class="next-step-title" id="stageNextTitle">
+                  <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  下一步行動建議
+                </div>
+                <div class="next-step-desc" id="stageNext">
+                  <!-- 動態填充 -->
+                </div>
+              </div>
+              
+              <div class="roadmap-progress">
+                <div class="roadmap-progress-bar" id="stageProgressBar"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 未來遠景 (只有高階顯示) -->
+        <section class="glass-card" id="futurePathsCard" style="display: none;">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            極致遠景 (Future Careers)
+          </h3>
+          <div class="paths-grid" id="stagePaths">
+            <!-- 動態填充 -->
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <!-- ==========================================
+       檢視 B: 全景對照矩陣 Comparison Grid
+       ========================================== -->
+    <div class="matrix-view" id="matrixView">
+      <div class="matrix-table-wrapper">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="matrix-row-title">比較維度</th>
+              <th style="color: #10b981;">
+                <div class="matrix-col-header">
+                  <span class="matrix-indicator" style="background: #10b981;"></span>
+                  初階 BD (0–3 年)
+                </div>
+              </th>
+              <th style="color: #f59e0b;">
+                <div class="matrix-col-header">
+                  <span class="matrix-indicator" style="background: #f59e0b;"></span>
+                  中階 BD (3–7 年)
+                </div>
+              </th>
+              <th style="color: #6366f1;">
+                <div class="matrix-col-header">
+                  <span class="matrix-indicator" style="background: #6366f1;"></span>
+                  高階 BD (7 年以上)
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="matrix-row-title">階段角色定位</td>
+              <td><span class="matrix-badge" style="background: #10b981;">Executor</span> 獵人期</td>
+              <td><span class="matrix-badge" style="background: #f59e0b;">Strategist</span> 建構期</td>
+              <td><span class="matrix-badge" style="background: #6366f1;">Architect</span> 架構期</td>
+            </tr>
+            <tr>
+              <td class="matrix-row-title">核心 KPI 指標</td>
+              <td>
+                <ul style="--row-bullet-color: #10b981;">
+                  <li>Lead 數量</li>
+                  <li>Demo 成功率</li>
+                  <li>Pipeline 總量</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #f59e0b;">
+                  <li>新市場進入數</li>
+                  <li>合作夥伴品質</li>
+                  <li>Revenue Growth</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #6366f1;">
+                  <li>公司估值影響力</li>
+                  <li>市場版圖擴張幅度</li>
+                  <li>策略合作層級</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td class="matrix-row-title">工作範疇</td>
+              <td>
+                <ul style="--row-bullet-color: #10b981;">
+                  <li><strong>陌生開發</strong>：Cold Outreach、LinkedIn</li>
+                  <li><strong>Pipeline 維護</strong>：CRM管理、漏斗追蹤</li>
+                  <li><strong>產品 Demo</strong>：拜訪客戶、線下參展</li>
+                  <li><strong>提案撰寫</strong>：方案報價、招標流程</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #f59e0b;">
+                  <li><strong>合作夥伴管理</strong>：選商、培訓、績效審查</li>
+                  <li><strong>市場進入策略</strong>：進入規劃、競品定價</li>
+                  <li><strong>跨文化商務談判</strong>：合約條款、文化摩擦管理</li>
+                  <li><strong>KOL 關係深耕</strong>：臨床/技術關鍵決策人維護</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #6366f1;">
+                  <li><strong>M&A與投資評估</strong>：購併目標篩選、盡職調查</li>
+                  <li><strong>新事業單位建立</strong>：從0到1商業模式與團隊搭設</li>
+                  <li><strong>生態系統整合</strong>：多方利益相關者跨界串聯</li>
+                  <li><strong>估值提升策略</strong>：董事會與投資人關係、資本運作</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td class="matrix-row-title">核心技能需求</td>
+              <td>
+                <ul style="--row-bullet-color: #10b981;">
+                  <li>抗拒絕心理</li>
+                  <li>產品知識深度</li>
+                  <li>書面表達與時間管理</li>
+                  <li>LinkedIn 開發與 CRM 操作</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #f59e0b;">
+                  <li>商務談判技巧</li>
+                  <li>跨文化溝通</li>
+                  <li>市場洞察與策略思維</li>
+                  <li>P&L 基礎概念與小型團隊管理</li>
+                </ul>
+              </td>
+              <td>
+                <ul style="--row-bullet-color: #6366f1;">
+                  <li>P&L 全責管理</li>
+                  <li>資本運作思維</li>
+                  <li>組織領導與商業模式設計</li>
+                  <li>董事會溝通與投資評估邏輯</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td class="matrix-row-title">面臨最大考驗</td>
+              <td>在無品牌背書下從零建信譽。最大的考驗是<b>孤獨感</b>與<b>執行持續性</b>。</td>
+              <td>從個人貢獻者轉型為市場負責人。開始承擔 <b>P&L 壓力</b>，須讓系統而非個人運轉。</td>
+              <td>轉型為<b>商業架構思維</b>。從「把產品賣出去」躍升到「<b>公司估值如何放大</b>」的跨越。</td>
+            </tr>
+            <tr>
+              <td class="matrix-row-title">下一步成長路徑</td>
+              <td>接觸 Account Management 與合作夥伴，學習「一個人拿下市場」的方法論。</td>
+              <td>建立可複製的 Market Entry 模式，累積多國市場操盤實戰。</td>
+              <td>CBO、CEO/共同創辦人、Venture Partner 或董事會席次。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       檢視 C: 職涯自評器 Career Simulator
+       ========================================== -->
+    <div class="simulator-view" id="simulatorView">
+      <div class="simulator-grid">
+        
+        <!-- 左欄：自評技能勾選 -->
+        <div class="glass-card skills-checklist-card">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            選擇您已熟練或擁有的技能與特質
+          </h3>
+          <p class="checklist-instructions">請誠實評估您目前在日常工作中能獨立執行、或已具備的專業能力。系統將即時分析您在初、中、高階 BD 的核心契合度。</p>
+          
+          <!-- 分組 1: 初階 -->
+          <div class="skills-category-group">
+            <div class="category-title">
+              基礎執行技能 (Junior Layer)
+              <span class="category-count" id="count-group1">0 / 6</span>
+            </div>
+            <div class="checklist-grid" id="checklist-group1">
+              <!-- JS 動態渲染項目 -->
+            </div>
+          </div>
+
+          <!-- 分組 2: 中階 -->
+          <div class="skills-category-group">
+            <div class="category-title">
+              市場開拓與策略協調 (Mid Layer)
+              <span class="category-count" id="count-group2">0 / 6</span>
+            </div>
+            <div class="checklist-grid" id="checklist-group2">
+              <!-- JS 動態渲染項目 -->
+            </div>
+          </div>
+
+          <!-- 分組 3: 高階 -->
+          <div class="skills-category-group">
+            <div class="category-title">
+              頂層架構與資本思維 (Senior Layer)
+              <span class="category-count" id="count-group3">0 / 6</span>
+            </div>
+            <div class="checklist-grid" id="checklist-group3">
+              <!-- JS 動態渲染項目 -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 右欄：匹配度圖表與建議 -->
+        <div class="glass-card results-card">
+          <h3 class="grid-title">
+            <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+            匹配度分析報告
+          </h3>
+          
+          <div class="chart-container">
+            <!-- 初階結果 -->
+            <div class="level-result">
+              <div class="level-header">
+                <span class="level-result-name" style="color: #10b981;">
+                  <span class="level-result-badge" style="background: #10b981;"></span>
+                  初階 BD (Executor)
+                </span>
+                <span class="level-percentage" id="score-junior">0%</span>
+              </div>
+              <div class="result-bar-outer">
+                <div class="result-bar-inner" id="bar-junior" style="background: #10b981;"></div>
+              </div>
+            </div>
+
+            <!-- 中階結果 -->
+            <div class="level-result">
+              <div class="level-header">
+                <span class="level-result-name" style="color: #f59e0b;">
+                  <span class="level-result-badge" style="background: #f59e0b;"></span>
+                  中階 BD (Strategist)
+                </span>
+                <span class="level-percentage" id="score-mid">0%</span>
+              </div>
+              <div class="result-bar-outer">
+                <div class="result-bar-inner" id="bar-mid" style="background: #f59e0b;"></div>
+              </div>
+            </div>
+
+            <!-- 高階結果 -->
+            <div class="level-result">
+              <div class="level-header">
+                <span class="level-result-name" style="color: #6366f1;">
+                  <span class="level-result-badge" style="background: #6366f1;"></span>
+                  高階 BD (Architect)
+                </span>
+                <span class="level-percentage" id="score-senior">0%</span>
+              </div>
+              <div class="result-bar-outer">
+                <div class="result-bar-inner" id="bar-senior" style="background: #6366f1;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider" style="margin: 0.5rem 0;"></div>
+
+          <!-- 發展建議 -->
+          <div class="result-advice-box">
+            <div class="advice-title">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              BD 職涯升級策略與瓶頸診斷
+            </div>
+            <div class="advice-text" id="adviceText">
+              請勾選左側技能，我們將立即為您進行精準的能力瓶頸診斷並給出轉型建議。
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>© 2026 BD 實作工作坊 - 職涯矩陣 UI 優化版 | 專為 BD 菁英打造的升級路徑指南</p>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================
+     9. 核心數據與互動控制 JavaScript
+     ========================================== -->
+  <script>
+    // 職涯矩陣數據源
+    const matrixData = [
+      {
+        title: '初階 BD',
+        subtitle: '獵人期',
+        years: '0–3 年',
+        roleArchetype: 'Executor',
+        color: '#10b981',
+        rgb: '16, 185, 129',
+        progress: '30%',
+        kpis: [
+          'Lead 開發與獲取數量',
+          'Demo 成功率與簡報回饋',
+          'Sales Pipeline 機會儲備總量'
+        ],
+        scopes: [
+          {
+            title: '陌生開發 (Outreach)',
+            desc: 'Cold Outreach（Email 開發信）、LinkedIn 精準潛在客戶定位與拜訪邀約。',
+            icon: `<svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`
+          },
+          {
+            title: 'Pipeline 建立與維護',
+            desc: '使用 CRM 管理客群、追蹤銷售漏斗 (Sales Funnel) 轉換率與客戶跟進狀態。',
+            icon: `<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`
+          },
+          {
+            title: '產品 Demo 與展示',
+            desc: '於展會現場、拜訪終端客戶或線上會議進行產品核心價值簡報與實機展示。',
+            icon: `<svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>`
+          },
+          {
+            title: '合作提案撰寫與報價',
+            desc: '根據客戶初步痛點編製客製化合作方案、報價試算與招投標行政流程跟進。',
+            icon: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`
+          }
+        ],
+        skills: ['抗拒絕大師', '產品核心知識', '邏輯書面表達', '高效時間管理', 'LinkedIn 精準定位', 'CRM 流程掌握'],
+        challenge: '在缺乏公司強大品牌背書的情況下，必須以一己之力敲開陌生客戶的大門。初期的「被拒絕感」極強，面臨高度的心智孤獨與考驗執行續航力，如何在有限資源與人脈下敲定第一個 Demo 是主要挑戰。',
+        next: '開始鍛鍊 Account Management 與關鍵渠道商溝通技巧，理解「客戶為什麼買單」的底層商務邏輯，學習獨當一面攻略特定市場。',
+        futurePaths: []
+      },
+      {
+        title: '中階 BD',
+        subtitle: '建構期',
+        years: '3–7 年',
+        roleArchetype: 'Strategist',
+        color: '#f59e0b',
+        rgb: '245, 158, 11',
+        progress: '65%',
+        kpis: [
+          '新市場/新渠道開拓數量與速度',
+          '經銷商及合作夥伴品質 (Active Rate)',
+          '管轄市場營收成長與毛利規模'
+        ],
+        scopes: [
+          {
+            title: '經銷商與渠道商管理',
+            desc: '進行合作夥伴選商、產品賦能培訓、市場防禦機制設計及年度績效覆盤。',
+            icon: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`
+          },
+          {
+            title: '新市場進入策略 (GTM)',
+            desc: '規劃 Market Entry、對目標區域進行精確競品分析、通路定價戰術與定位策略。',
+            icon: `<svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>`
+          },
+          {
+            title: '跨國/跨文化商務談判',
+            desc: '草擬關鍵商業條款 (MOU / LOI)、合約法律風險管理、消弭文化隔閡與合作摩擦。',
+            icon: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>`
+          },
+          {
+            title: 'KOL / 關鍵決策者深耕',
+            desc: '建立並維護產學研 KOL、關鍵技術領袖關係，推動聯合臨床、學術或策略示範點。',
+            icon: `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`
+          }
+        ],
+        skills: ['進階商務談判', '跨文化敏銳度', '區域市場洞察', '商業策略規劃', 'P&L 損益表基本功', '小型專案團隊領導'],
+        challenge: '成功從「個人英雄主義」跨越到「市場管理者」。不能再只依賴自己拿單，而必須承擔 P&L 責任，架構出能夠自主運作的經銷網絡，並在極度不確定且充滿跨國摩擦的環境下，引導跨部門前進。',
+        next: '鍛鍊系統化、可複製的「市場進入模組」，深入多國戰略版圖，並開始掌握組織架構管理與高難度資本評估。',
+        futurePaths: []
+      },
+      {
+        title: '高階 BD',
+        subtitle: '架構期',
+        years: '7 年以上',
+        roleArchetype: 'Architect',
+        color: '#6366f1',
+        rgb: '99, 102, 241',
+        progress: '100%',
+        kpis: [
+          '策略對公司估值 (Valuation) 提升幅度',
+          '跨國生態系統整合深度與版圖完整度',
+          '大型策略性購併 (M&A) 與合資案成交量'
+        ],
+        scopes: [
+          {
+            title: 'M&A 與策略性投資評估',
+            desc: '篩選國際購併目標、發動盡職調查 (Due Diligence)、進行公司估值與投後戰略整合。',
+            icon: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`
+          },
+          {
+            title: '新事業體 (BU) 從零搭建',
+            desc: '跨界設計全新的商業模式 (Business Model)、編製事業體預算，並組建跨國核心團隊。',
+            icon: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`
+          },
+          {
+            title: '產業生態系統跨界整合',
+            desc: '統籌跨領域、跨行業的巨頭企業，建立高黏著度的利益共享生態網絡與防禦堡壘。',
+            icon: `<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`
+          },
+          {
+            title: '公司資本擴張與估值策略',
+            desc: '直接參與董事會決策，打通投資人關係 (IR)，將業務成果轉化為資本市場可量化的估值溢價。',
+            icon: `<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`
+          }
+        ],
+        skills: ['P&L 損益全權管理', '資本市場運作思維', '全球化組織領導力', '頂層商業模式設計', '董事會溝通與說服力', '投資估值與評估邏輯'],
+        challenge: '面臨徹底的「維度跨越」——從策略戰術轉向「商業架構思維」。你不再被要求賣出多少產品或開拓幾個代理商，而是必須站在創辦人與董事會視角，用業務與資本兩大引擎放大公司的資本估值。',
+        next: '已達職涯頂峰，可往高階經營層或資本市場進一步突破。',
+        futurePaths: [
+          'Chief Business Officer (CBO) - 首席商務長',
+          'CEO / 共同創辦人 - 執行長兼創辦人',
+          'Venture Partner - 創投合夥人',
+          '產業資深顧問 / 獨立董事席次'
+        ]
+      }
+    ];
+
+    // 自評器技能清單數據
+    const simulatorSkills = {
+      junior: [
+        { id: 'j1', label: '陌生客戶開發 (Cold Outreach)', desc: '能獨立撰寫高回信率的陌生信並設計跟進策略' },
+        { id: 'j2', label: 'LinkedIn 精準漏斗行銷', desc: '熟練運用 LinkedIn 定位關鍵決策人並建立互動聯繫' },
+        { id: 'j3', label: 'CRM 漏斗與 Pipeline 管理', desc: '懂得使用 CRM 追蹤每一個銷售機會並維護健康 Pipeline' },
+        { id: 'j4', label: '流暢的產品 Demo 簡報', desc: '能向客戶精準講述產品規格與核心價值主張，解答痛點' },
+        { id: 'j5', label: '高壓抗拒心理素質', desc: '能每天被拒絕仍保持高亢的拜訪頻率，擁有極佳的恢復力' },
+        { id: 'j6', label: '商務方案編製與報價', desc: '能編寫基本的商務建議書，並進行標準報價試算與招標流程' }
+      ],
+      mid: [
+        { id: 'm1', label: '渠道與經銷商評估與管理', desc: '熟練評估代理商實力，並制定其考核、培訓與定價機制' },
+        { id: 'm2', label: 'GTM 市場進入策略規劃', desc: '能對新市場做完整的競品與定價分析，並制定具體的進入節奏' },
+        { id: 'm3', label: '複雜商務合約談判 (LOI/MOU)', desc: '懂得在保障公司利益的同時，設計讓雙方達成共識的談判框架' },
+        { id: 'm4', label: 'KOL / 技術核心人物深耕', desc: '能與產業界的意見領袖建立深度學術、技術合作或臨床示範' },
+        { id: 'm5', label: '跨文化商務摩擦處理力', desc: '在跨國商務合作中能敏銳化解文化衝突，並維持合作穩定' },
+        { id: 'm6', label: 'P&L 損益平衡基本概念', desc: '理解管轄地區的獲利狀況，而非只看營收，懂得算通路毛利' }
+      ],
+      senior: [
+        { id: 's1', label: 'M&A 購併案與投資評估', desc: '能從戰略視角主導國際購併目標評估與盡職調查 (DD) 流程' },
+        { id: 's2', label: '從 0 到 1 新事業體 (BU) 組建', desc: '具備全新商業模式設計力，能從無到有組建多功能跨國團隊' },
+        { id: 's3', label: '跨產業多方利益生態系架構', desc: '能組織巨頭企業形成穩固的生態聯盟，設計高防禦性的商業閉環' },
+        { id: 's4', label: '董事會溝通與投融資說服力', desc: '能站在股東與資本市場高度，向董事會清楚闡述業務價值與估值潛力' },
+        { id: 's5', label: '資本運作與企業估值策略', desc: '懂得配合股權融資、合資或資本運作放大業務的帳面估值溢價' },
+        { id: 's6', label: '全責 P&L 與跨國組織管理', desc: '背負整間公司或大區域的損益成敗，管理大型、多元文化的組織結構' }
+      ]
+    };
+
+    // 狀態變數
+    let currentStageIndex = 0;
+    let checkedSkills = new Set();
+    let currentView = 'dashboard'; // dashboard | matrix | simulator
+
+    // ==========================================
+    // 函數 A: 切換視角 (Dashboard / Matrix / Simulator)
+    // ==========================================
+    window.switchView = function(viewName) {
+      currentView = viewName;
+      
+      // 更新控制按鈕 active 樣式
+      document.getElementById('btnDashboard').classList.toggle('active', viewName === 'dashboard');
+      document.getElementById('btnMatrix').classList.toggle('active', viewName === 'matrix');
+      document.getElementById('btnSimulator').classList.toggle('active', viewName === 'simulator');
+      
+      const timelineNav = document.getElementById('timelineNav');
+      const dashboardView = document.getElementById('dashboardView');
+      const matrixView = document.getElementById('matrixView');
+      const simulatorView = document.getElementById('simulatorView');
+      
+      // 隱藏全部
+      dashboardView.classList.remove('fade-in-active');
+      matrixView.classList.remove('fade-in-active-block');
+      simulatorView.classList.remove('fade-in-active-block');
+      
+      dashboardView.style.display = 'none';
+      matrixView.style.display = 'none';
+      simulatorView.style.display = 'none';
+      
+      // 顯示選中
+      if (viewName === 'dashboard') {
+        timelineNav.style.display = 'flex';
+        dashboardView.classList.add('fade-in-active');
+        // 切換回 Dashboard 時，重新套用當前選中階段的顏色
+        updateThemeColor(matrixData[currentStageIndex].color, matrixData[currentStageIndex].rgb);
+      } else if (viewName === 'matrix') {
+        timelineNav.style.display = 'none';
+        matrixView.classList.add('fade-in-active-block');
+        // 全景模式下使用一個中性的漸層色（例如 indigo 藍紫色）
+        updateThemeColor('#6366f1', '99, 102, 241');
+      } else if (viewName === 'simulator') {
+        timelineNav.style.display = 'none';
+        simulatorView.classList.add('fade-in-active-block');
+        // 自評器模式使用高亮度的翡翠綠或主題青色
+        updateThemeColor('#06b6d4', '6, 182, 212');
+        // 觸發一次評估
+        calculateAssessment();
+      }
+    };
+
+    // ==========================================
+    // 函數 B: Dashboard 階段切換與渲染
+    // ==========================================
+    window.goToStage = function(index) {
+      currentStageIndex = index;
+      
+      // 更新時間軸導航器樣式
+      const steps = document.querySelectorAll('.timeline-step');
+      steps.forEach((step, i) => {
+        step.classList.toggle('active', i === index);
+      });
+      
+      // 更新時間軸進度條長度
+      const progressWidth = index === 0 ? '0%' : index === 1 ? '50%' : '100%';
+      document.getElementById('timelineProgress').style.width = progressWidth;
+      
+      // 取得對應階段數據
+      const data = matrixData[index];
+      
+      // 更新主題色 CSS 變數
+      updateThemeColor(data.color, data.rgb);
+      
+      // 漸出舊數據，延遲渲染新數據以達成順暢過場
+      const dbView = document.getElementById('dashboardView');
+      dbView.style.opacity = 0;
+      dbView.style.transform = 'translateY(10px)';
+      
+      setTimeout(() => {
+        // 1. 渲染角色彙總卡
+        document.getElementById('stageTitle').innerText = data.title;
+        document.getElementById('stageSub').innerText = data.subtitle;
+        document.getElementById('stageYr').innerText = data.years;
+        
+        const badge = document.getElementById('stageRole');
+        badge.innerText = data.roleArchetype;
+        
+        // 更新大頭貼 icon
+        const avatarSvg = document.getElementById('stageAvatar');
+        if (index === 0) {
+          avatarSvg.innerHTML = `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 10v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75"></path></svg>`;
+        } else if (index === 1) {
+          avatarSvg.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        } else {
+          avatarSvg.innerHTML = `<svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+        }
+        
+        // 2. 渲染 KPI
+        const kpisHtml = data.kpis.map((kpi, i) => `
+          <div class="kpi-item">
+            <span>${kpi}</span>
+            <span style="font-weight: 700; color: var(--primary-color);">0${i+1}</span>
+          </div>
+        `).join('');
+        document.getElementById('stageKPI').innerHTML = kpisHtml;
+        
+        // 3. 渲染工作範疇 Scope
+        const scopesHtml = data.scopes.map(scope => `
+          <div class="scope-item-card">
+            <div class="scope-icon-container">
+              ${scope.icon}
+            </div>
+            <div class="scope-info">
+              <h4>${scope.title}</h4>
+              <p>${scope.desc}</p>
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('stageScope').innerHTML = scopesHtml;
+        
+        // 4. 渲染必備技能 Skills
+        const skillsHtml = data.skills.map(skill => `
+          <div class="skill-pill">
+            ${skill}
+          </div>
+        `).join('');
+        document.getElementById('stageSkills').innerHTML = skillsHtml;
+        
+        // 5. 渲染挑戰與下一步
+        document.getElementById('stageChallenge').innerText = data.challenge;
+        document.getElementById('stageNext').innerText = data.next;
+        document.getElementById('stageProgressBar').style.width = data.progress;
+        
+        // 6. 渲染未來路徑 (只在高階顯示)
+        const pathsCard = document.getElementById('futurePathsCard');
+        if (data.futurePaths && data.futurePaths.length > 0) {
+          pathsCard.style.display = 'block';
+          const pathsHtml = data.futurePaths.map(path => `
+            <div class="path-card">
+              <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              ${path}
+            </div>
+          `).join('');
+          document.getElementById('stagePaths').innerHTML = pathsHtml;
+        } else {
+          pathsCard.style.display = 'none';
+        }
+        
+        // 淡入並浮起新數據
+        dbView.style.opacity = 1;
+        dbView.style.transform = 'translateY(0)';
+      }, 150);
+    };
+
+    // 更新 CSS 變數主題色
+    function updateThemeColor(color, rgb) {
+      document.documentElement.style.setProperty('--primary-color', color);
+      document.documentElement.style.setProperty('--primary-rgb', rgb);
+    }
+
+    // ==========================================
+    // 函數 C: 深淺色模式切換 (Theme Control)
+    // ==========================================
+    window.toggleTheme = function() {
+      const body = document.body;
+      const isDark = body.getAttribute('data-theme') !== 'light';
+      
+      if (isDark) {
+        body.setAttribute('data-theme', 'light');
+        // 切換為月亮 Icon（表示可點擊切換為深色）
+        document.getElementById('themeIcon').innerHTML = `
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        `;
+      } else {
+        body.removeAttribute('data-theme');
+        // 切換為太陽 Icon（表示可點擊切換為淺色）
+        document.getElementById('themeIcon').innerHTML = `
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        `;
+      }
+    };
+
+    // ==========================================
+    // 函數 D: 職涯自評器核心邏輯
+    // ==========================================
+    
+    // 初始化自評器勾選列表
+    function initSimulator() {
+      renderCategory('checklist-group1', simulatorSkills.junior, 'j');
+      renderCategory('checklist-group2', simulatorSkills.mid, 'm');
+      renderCategory('checklist-group3', simulatorSkills.senior, 's');
+    }
+
+    function renderCategory(containerId, skillsList, prefix) {
+      const container = document.getElementById(containerId);
+      const itemsHtml = skillsList.map((skill, index) => `
+        <div class="checklist-item" id="item-${skill.id}" onclick="toggleSkill('${skill.id}')">
+          <div class="checklist-checkbox">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="checklist-info">
+            <span class="checklist-label">${skill.label}</span>
+            <span class="checklist-desc">${skill.desc}</span>
+          </div>
+        </div>
+      `).join('');
+      container.innerHTML = itemsHtml;
+    }
+
+    window.toggleSkill = function(skillId) {
+      const itemEl = document.getElementById(`item-${skillId}`);
+      if (checkedSkills.has(skillId)) {
+        checkedSkills.delete(skillId);
+        itemEl.classList.remove('checked');
+      } else {
+        checkedSkills.add(skillId);
+        itemEl.classList.add('checked');
+      }
+      
+      // 更新計數器與計算匹配
+      updateCategoryCounts();
+      calculateAssessment();
+    };
+
+    function updateCategoryCounts() {
+      // 統計各分組選中數
+      const juniorCount = simulatorSkills.junior.filter(s => checkedSkills.has(s.id)).length;
+      const midCount = simulatorSkills.mid.filter(s => checkedSkills.has(s.id)).length;
+      const seniorCount = simulatorSkills.senior.filter(s => checkedSkills.has(s.id)).length;
+      
+      document.getElementById('count-group1').innerText = `${juniorCount} / 6`;
+      document.getElementById('count-group2').innerText = `${midCount} / 6`;
+      document.getElementById('count-group3').innerText = `${seniorCount} / 6`;
+    }
+
+    function calculateAssessment() {
+      const juniorSelected = simulatorSkills.junior.filter(s => checkedSkills.has(s.id)).length;
+      const midSelected = simulatorSkills.mid.filter(s => checkedSkills.has(s.id)).length;
+      const seniorSelected = simulatorSkills.senior.filter(s => checkedSkills.has(s.id)).length;
+      
+      // 計算百分比 (0-100)
+      const juniorScore = Math.round((juniorSelected / 6) * 100);
+      const midScore = Math.round((midSelected / 6) * 100);
+      const seniorScore = Math.round((seniorSelected / 6) * 100);
+      
+      // 更新百分比與進度條
+      document.getElementById('score-junior').innerText = `${juniorScore}%`;
+      document.getElementById('bar-junior').style.width = `${juniorScore}%`;
+      
+      document.getElementById('score-mid').innerText = `${midScore}%`;
+      document.getElementById('bar-mid').style.width = `${midScore}%`;
+      
+      document.getElementById('score-senior').innerText = `${seniorScore}%`;
+      document.getElementById('bar-senior').style.width = `${seniorScore}%`;
+      
+      // 輸出自評分析建議
+      let advice = "";
+      
+      if (checkedSkills.size === 0) {
+        advice = "請勾選左側技能，我們將立即為您進行精準的能力瓶頸診斷並給出轉型建議。";
+      } else {
+        const skillAdvice = {
+          j1: "<b>陌生客戶開發 (Cold Outreach)</b>：建議建立客製化信件範本與跟進機制，設定每日量化開發目標，並追蹤回覆率。",
+          j2: "<b>LinkedIn 精準漏斗行銷</b>：建議優化個人 LinkedIn 檔案為『解決方案導向』，並學習使用 Boolean Search 精準定位決策者。",
+          j3: "<b>CRM 漏斗與 Pipeline 管理</b>：建議學習使用 HubSpot/Salesforce 等 CRM 工具，建立標準化的客群跟進與階段轉換定義。",
+          j4: "<b>流暢的產品 Demo 簡報</b>：建議練習將產品規格轉化為『價值主張』，並多進行模擬演練，確保能精準解答客戶痛點。",
+          j5: "<b>高壓抗拒心理素質</b>：建議建立『漏斗心態』，理解拒絕是常態，藉由高頻拜訪積累手感，並多與資深前輩交流分享。",
+          j6: "<b>商務方案編製與報價</b>：建議建立標準的報價試算模板與建議書框架，學習分析客戶標案合約的核心要求。",
+          m1: "<b>渠道與經銷商評估與管理</b>：建議學習制定代理商的分級政策、授權銷售範圍，並規劃年度績效覆盤指標與防禦機制。",
+          m2: "<b>GTM 市場進入策略規劃</b>：建議學習競品定價分析矩陣，並針對單一目標區域獨立草擬具備時間軸的 GTM 市場進入藍圖。",
+          m3: "<b>複雜商務合約談判 (LOI/MOU)</b>：建議學習辨識商業核心條款（如排他性、最惠國待遇），並學習設計雙贏的妥協談判方案。",
+          m4: "<b>KOL / 技術核心人物深耕</b>：建議尋找行業內指標學術或技術專家，透過聯合發表、示範點或試用方案建立長期信任。",
+          m5: "<b>跨文化商務摩擦處理力</b>：建議主動研讀目標國家商務禮儀，並在溝通中主動確認對方真實意圖以防範誤解。",
+          m6: "<b>P&L 損益平衡基本概念</b>：建議學習解讀小型專案的利潤表，掌握通路折讓、運籌成本對利潤的影響，掌握通路毛利算計。",
+          s1: "<b>M&A 購併案與投資評估</b>：建議研讀 M&A 案例，學習如何發動並執行盡職調查 (Due Diligence) 流程與估值模型評估。",
+          s2: "<b>從 0 到 1 新事業體 (BU) 組建</b>：建議積極爭取公司內部的全新業務項目，練習從零規劃商業模式、編列預算並組建團隊。",
+          s3: "<b>跨產業多方利益生態系架構</b>：建議學習如何找出多方共贏的價值鏈，整合跨領域巨頭建立高防禦性的利益共享商業閉環。",
+          s4: "<b>董事會溝通與投融資說服力</b>：建議練習將複雜業務數字轉譯為資本故事，向高層匯報時聚焦於『增長、風險與回報』。",
+          s5: "<b>資本運作與企業估值策略</b>：建議研讀股權結構、融資條款 (Term Sheet) 以及如何透過策略合作帶動企業估值溢價。",
+          s6: "<b>全責 P&L 與跨國組織管理</b>：建議爭取管理特定區域分公司損益 (P&L)，修煉多元文化團隊的領導、授權與協作機制。"
+        };
+
+        // 確定當前評估的重點階段與職涯角色畫像
+        let archetype = "";
+        let archetypeTitle = "";
+        let focusColor = "";
+        let archetypeDesc = "";
+        let renderJuniorMissing = false;
+        let renderMidMissing = false;
+        let renderSeniorMissing = false;
+        let juniorLabel = "";
+        let midLabel = "";
+        let seniorLabel = "";
+
+        if (juniorScore >= 80 && midScore >= 70 && seniorScore >= 50) {
+          archetype = "master";
+          archetypeTitle = "商業架構大師 (Architect)";
+          focusColor = "#06b6d4"; // 青色
+          archetypeDesc = `卓越！您在 BD 的執行、策略、資本三大維度均展現出極高的成熟度（初階 ${juniorScore}%、中階 ${midScore}%、高階匹配達 ${seniorScore}%）。您不僅能下地打仗，更能上天架構。您已完全具備主導大型策略合作、跨國組織管理與資本擴張的能力，是極為罕見的商業架構大師。`;
+          // 全滿則不需再顯示任何瓶頸，或只顯示微調
+          renderJuniorMissing = juniorScore < 100;
+          renderMidMissing = midScore < 100;
+          renderSeniorMissing = seniorScore < 100;
+          juniorLabel = "初階完美拼圖補強";
+          midLabel = "中階完善開拓體系";
+          seniorLabel = "高階極致格局微調";
+        } else if (seniorScore >= 50 && (juniorScore < 70 || midScore < 50)) {
+          archetype = "high_altitude";
+          archetypeTitle = "高空架構師 (High-Altitude Architect)";
+          focusColor = "#8b5cf6"; // 紫色
+          archetypeDesc = `您具備極佳的頂層思維與資本格局（高階匹配度 ${seniorScore}%，中階 ${midScore}%，初階 ${juniorScore}%），但在中低階的實戰談判、通路管理或第一線陌生開發上缺乏扎實手感。這種『高空架構』容易導致策略落地困難。強烈建議深入一線，累積實際拿下市場與談判斡旋的實戰經驗，以實現『知行合一』。`;
+          renderJuniorMissing = juniorScore < 100;
+          renderMidMissing = midScore < 100;
+          juniorLabel = "落地執行修煉：第一線親征地基";
+          midLabel = "戰術協調補強：商務實戰手感";
+        } else if (juniorScore >= 80 && midScore >= 60 && seniorScore < 50) {
+          archetype = "strategist";
+          archetypeTitle = "策略實踐家 (Versatile Strategist)";
+          focusColor = "#f59e0b"; // 橙黃色
+          let seniorText = seniorScore > 0 ? `，且在高階頂層架構上已初探端倪（高階匹配度 ${seniorScore}%）` : '';
+          archetypeDesc = `恭喜！您已是一位極為成熟的中階 BD 策略家（中階匹配度 ${midScore}%）${seniorText}。不論是單兵開發還是區域經銷網絡管理，您都駕輕就熟。此時您的最大瓶頸在於『商業格局的維度跨越』——需要將目光從『做大營收』轉向『放大公司估值』，學習資本運作與頂層商業模式設計。`;
+          renderMidMissing = midScore < 100;
+          renderSeniorMissing = true;
+          midLabel = "當前中階修煉：攻克最後防線";
+          seniorLabel = "跨維升級挑戰：頂層架構修煉";
+        } else if (midScore >= 50 && juniorScore < 60) {
+          archetype = "tactical_manager";
+          archetypeTitle = "偏科型實戰經理 (Tactical Manager)";
+          focusColor = "#ec4899"; // 粉紅色
+          let seniorText = seniorScore > 0 ? `，且已開始展現高階的格局潛力（高階匹配度 ${seniorScore}%）` : '';
+          archetypeDesc = `您擁有出色的市場開拓與管道協調能力（中階匹配度 ${midScore}%）${seniorText}，但底層執行技能（初階匹配度 ${juniorScore}%）存在明顯缺失。這種『跳躍式成長』可能會在您需要帶領新人或建立標準流程時造成障礙。強烈建議回頭補齊核心執行地基，讓您的能力體系更加無懈可擊。`;
+          renderJuniorMissing = true;
+          renderMidMissing = midScore < 100;
+          juniorLabel = "急需回補地基：底層執行漏洞";
+          midLabel = "中階攻堅拼圖：完善開拓體系";
+        } else if (juniorScore >= 50 && midScore < 50 && seniorScore < 30) {
+          archetype = "tactical_hunter";
+          archetypeTitle = "實戰型獵人 (Tactical Hunter)";
+          focusColor = "#10b981"; // 綠色
+          let seniorText = seniorScore > 0 ? `，並已展現出高階頂層思考的微弱火苗（高階匹配度 ${seniorScore}%）` : '';
+          archetypeDesc = `您具備良好的第一線執行力與開發地基（初階匹配度 ${juniorScore}%）${seniorText}，是團隊中不可或缺的開拓獵人。當前的關鍵任務是從『單兵作戰』邁向『系統化開拓』，修煉經銷管理與策略思維，以實現向中階 BD 的躍升。`;
+          renderJuniorMissing = juniorScore < 100;
+          renderMidMissing = true;
+          juniorLabel = "當前首要突破：基礎地基補強";
+          midLabel = "下一階段儲備：中階拓荒戰術";
+        } else {
+          archetype = "rising_star";
+          archetypeTitle = "成長型商務人才 (Rising BD Professional)";
+          focusColor = "#3b82f6"; // 藍色
+          let seniorText = seniorScore > 0 ? `，且已開始涉足高階頂層思維（高階匹配度 ${seniorScore}%）` : '';
+          archetypeDesc = `您正走在扎實的成長道路上（初階 ${juniorScore}%，中階 ${midScore}%${seniorText}）。在基礎執行與市場開拓上皆有斬獲。目前的關鍵是找出最核心的短板進行定向突破，逐步向高階的策略與架構層面推進。`;
+          renderJuniorMissing = juniorScore < 100;
+          renderMidMissing = midScore < 100;
+          juniorLabel = "地基鞏固：基礎執行優化";
+          midLabel = "升級儲備：中階開拓規劃";
+        }
+
+        // 輔助函數：渲染單一階段的缺失技能清單
+        const getMissingSkillsList = (list, color, title) => {
+          const missing = list.filter(s => !checkedSkills.has(s.id));
+          if (missing.length === 0) return '';
+          return `
+            <div style="margin-bottom: 16px;">
+              <h5 style="font-size: 0.85rem; font-weight: 700; color: ${color}; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                ${title} (${missing.length} 項待提升)
+              </h5>
+              <ul style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 8px;">
+                ${missing.map(s => `
+                  <li style="font-size: 0.8rem; background: rgba(15, 23, 42, 0.02); border-left: 3px solid ${color}; padding: 8px 12px; border-radius: 0 6px 6px 0; line-height: 1.5; color: var(--text-secondary); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); border-right: 1px solid var(--color-border);">
+                    <span style="font-weight: 700; color: var(--text-primary);">${s.label}</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px;">${skillAdvice[s.id]}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        };
+
+        // 彙整瓶頸診斷區內容
+        let bottlenecksHtml = '';
+        if (archetype === "master" && juniorScore === 100 && midScore === 100 && seniorScore === 100) {
+          bottlenecksHtml = `
+            <h4 style="font-size: 0.9rem; font-weight: 700; color: #06b6d4; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              職涯大滿貫！
+            </h4>
+            <div style="font-size: 0.8rem; color: #06b6d4; font-weight: 500; background: rgba(6, 182, 212, 0.05); padding: 12px 14px; border-radius: 6px; line-height: 1.6; border: 1px solid rgba(6, 182, 212, 0.2);">
+              您已完全解鎖初階、中階、高階 BD 的所有核心能力（匹配度 100%）！您是極為罕見的頂層商業架構大師。建議直接錨定首席商務長 (CBO)、共同創辦人或創投合夥人 (Venture Partner) 等頂峰級機會。
+            </div>
+          `;
+        } else {
+          let juniorMissingHtml = renderJuniorMissing ? getMissingSkillsList(simulatorSkills.junior, '#10b981', juniorLabel) : '';
+          let midMissingHtml = renderMidMissing ? getMissingSkillsList(simulatorSkills.mid, '#f59e0b', midLabel) : '';
+          let seniorMissingHtml = renderSeniorMissing ? getMissingSkillsList(simulatorSkills.senior, '#6366f1', seniorLabel) : '';
+          
+          bottlenecksHtml = `
+            <h4 style="font-size: 0.9rem; font-weight: 700; color: #ef4444; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              能力瓶頸診斷與提升建議
+            </h4>
+            ${juniorMissingHtml}
+            ${midMissingHtml}
+            ${seniorMissingHtml}
+          `;
+        }
+
+        advice = `
+          <div class="diagnostic-header" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <span class="diagnostic-badge" style="background: ${focusColor}; color: white; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">
+              【職涯診斷：${archetypeTitle}】
+            </span>
+          </div>
+          <p style="font-size: 0.85rem; line-height: 1.6; margin-bottom: 16px; color: var(--text-primary);">
+            ${archetypeDesc}
+          </p>
+
+          <!-- 已熟練技能優勢 -->
+          <div class="strengths-section" style="margin-bottom: 16px;">
+            <h4 style="font-size: 0.9rem; font-weight: 700; color: #10b981; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              已具備優勢 (${checkedSkills.size} 項)
+            </h4>
+            <ul style="list-style-type: none; padding-left: 0; display: flex; flex-wrap: wrap; gap: 6px;">
+              ${Array.from(checkedSkills).map(id => {
+                const skill = [...simulatorSkills.junior, ...simulatorSkills.mid, ...simulatorSkills.senior].find(s => s.id === id);
+                return `<li style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: #10b981; padding: 3px 10px; border-radius: 100px; font-weight: 500;">${skill ? skill.label : id}</li>`;
+              }).join('')}
+            </ul>
+          </div>
+
+          <!-- 待突破瓶頸與行動方案 -->
+          <div class="bottlenecks-section">
+            ${bottlenecksHtml}
+          </div>
+        `;
+      }
+      
+      document.getElementById('adviceText').innerHTML = advice;
+    }
+
+    // ==========================================
+    // 10. 初始化與啟動
+    // ==========================================
+    (function() {
+      // 預設渲染第一個階段
+      goToStage(0);
+      
+      // 初始化自評器
+      initSimulator();
+    })();
+  </script>
+</body>
+</html>
